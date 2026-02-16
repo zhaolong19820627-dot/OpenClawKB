@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenClawKB Dashboard</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#141b33; --line:#2a3c6b; --txt:#eaf0ff; --muted:#9cb0df; --ok:#2ecc71; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui;background:radial-gradient(1000px 600px at 80% -10%,#223f72 0,#0b1020 60%);color:var(--txt)}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    .top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    .title{font-size:26px;font-weight:700}
+    .badge{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted);font-size:12px}
+    .toolbar{display:flex;gap:8px;margin-top:12px}
+    input{flex:1;min-width:240px;padding:10px 12px;background:#0d1428;color:var(--txt);border:1px solid var(--line);border-radius:10px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:14px}
+    .card{background:linear-gradient(180deg,#141d37,#11182f);border:1px solid var(--line);border-radius:12px;padding:12px}
+    .span-6{grid-column:span 6}.span-12{grid-column:span 12}.span-4{grid-column:span 4}
+    @media(max-width:900px){.span-6,.span-4{grid-column:span 12}}
+    h3{margin:0 0 8px 0}
+    .muted{color:var(--muted);font-size:13px}
+    ul{margin:8px 0 0 18px;padding:0}
+    li{margin:4px 0}
+    code{background:#0c1326;padding:2px 6px;border-radius:6px;border:1px solid #25355e}
+    .src a{color:#8ab4ff;text-decoration:none}
+    .src a:hover{text-decoration:underline}
+    .pill{display:inline-block;background:#0f1730;border:1px solid #2f4477;border-radius:999px;padding:2px 8px;margin-right:6px;font-size:12px;color:#b8c8ef}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="title">OpenClaw 知识库（精简版）</div>
+        <div class="muted">范围：快速开始 + 技能市场（ClawdHub）</div>
+      </div>
+      <div class="badge" id="meta"></div>
+    </div>
+
+    <div class="toolbar">
+      <input id="q" placeholder="搜索关键词（如：pairing / clawdhub / skills.entries）" />
+    </div>
+
+    <div id="modules" class="grid"></div>
+    <div id="playbooks" class="grid"></div>
+  </div>
+
+<script>
+const esc = s => String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let DATA = null;
+
+function renderModules(filter=''){
+  const box = document.getElementById('modules');
+  const list = DATA.modules.filter(m => JSON.stringify(m).toLowerCase().includes(filter.toLowerCase()));
+  box.innerHTML = list.map(m => `
+    <div class="card span-6">
+      <h3>${esc(m.title)}</h3>
+      <div class="muted">${esc(m.overview)}</div>
+      <div style="margin-top:8px"><span class="pill">关键点</span></div>
+      <ul>${m.keyPoints.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+      <div style="margin-top:10px"><span class="pill">常用命令</span></div>
+      <ul>${m.commands.map(i=>`<li><code>${esc(i)}</code></li>`).join('')}</ul>
+      <div style="margin-top:10px"><span class="pill">常见坑</span></div>
+      <ul>${m.pitfalls.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+      <div class="src" style="margin-top:10px">来源：<a href="${esc(m.source)}" target="_blank">${esc(m.source)}</a></div>
+    </div>`).join('') || `<div class="card span-12">无匹配结果</div>`;
+}
+
+function renderPlaybooks(filter=''){
+  const box = document.getElementById('playbooks');
+  const list = DATA.playbooks.filter(p => JSON.stringify(p).toLowerCase().includes(filter.toLowerCase()));
+  box.innerHTML = `
+    <div class="card span-12"><h3>操作手册（Playbooks）</h3><div class="muted">按步骤执行，便于复用</div></div>
+    ${list.map(p=>`
+      <div class="card span-4">
+        <h3>${esc(p.title)}</h3>
+        <ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      </div>`).join('')}
+  `;
+}
+
+async function boot(){
+  const r = await fetch('./data/kb.json');
+  DATA = await r.json();
+  document.getElementById('meta').textContent = `模块 ${DATA.modules.length} · Playbook ${DATA.playbooks.length}`;
+  renderModules();
+  renderPlaybooks();
+  document.getElementById('q').addEventListener('input', e => {
+    const q = e.target.value.trim();
+    renderModules(q);
+    renderPlaybooks(q);
+  });
+}
+boot();
+</script>
+</body>
+</html>

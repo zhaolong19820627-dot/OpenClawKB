@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "name": "OpenClaw 精简知识库",
+    "scope": [
+      "快速开始",
+      "技能市场"
+    ],
+    "generatedAt": "2026-02-17T00:00:00+08:00",
+    "sources": [
+      "https://clawd.org.cn/start/getting-started.html",
+      "https://clawd.org.cn/market/",
+      "https://clawd.org.cn/tools/skills.html",
+      "https://clawd.org.cn/tools/clawdhub.html",
+      "https://clawd.org.cn/tools/skills-config.html"
+    ]
+  },
+  "modules": [
+    {
+      "id": "quickstart",
+      "title": "快速开始",
+      "overview": "目标是尽快从 0 到首次可聊天。推荐走 openclaw-cn onboard，统一完成模型认证、网关、通道、配对、安全默认与后台服务。",
+      "keyPoints": [
+        "前提：Node >=22，建议在 Linux/macOS 或 Windows+WSL2 环境",
+        "安装：curl -fsSL https://clawd.org.cn/install.sh | bash",
+        "初始化：openclaw-cn onboard --install-daemon",
+        "验证：openclaw-cn status / openclaw-cn health",
+        "首个通道：WhatsApp（扫码）或 Telegram/Discord（机器人令牌）",
+        "默认私信配对：需要 pairing approve 后机器人才会响应"
+      ],
+      "commands": [
+        "openclaw-cn onboard --install-daemon",
+        "openclaw-cn gateway status",
+        "openclaw-cn status",
+        "openclaw-cn health",
+        "openclaw-cn channels login",
+        "openclaw-cn pairing list whatsapp",
+        "openclaw-cn pairing approve whatsapp <code>"
+      ],
+      "pitfalls": [
+        "未完成 auth 配置会导致机器人不回复",
+        "使用 Bun 在 WhatsApp/Telegram 通道可能出现兼容问题，建议 Node",
+        "首次私信不响应常见原因是未通过配对审批"
+      ],
+      "source": "https://clawd.org.cn/start/getting-started.html"
+    },
+    {
+      "id": "market",
+      "title": "技能市场（ClawdHub）",
+      "overview": "技能市场本质上依托 ClawdHub。技能是包含 SKILL.md 的目录，可搜索、安装、更新、发布与同步。",
+      "keyPoints": [
+        "ClawdHub 是 OpenClaw 公共技能注册表",
+        "安装目录默认是当前工作目录 ./skills（或回退到 OpenClaw workspace）",
+        "技能优先级：workspace/skills > ~/.openclaw/skills > bundled",
+        "常用操作：search / install / update --all / sync --all",
+        "skills.entries 可做启停与环境变量注入"
+      ],
+      "commands": [
+        "npm i -g clawdhub",
+        "clawdhub search \"日历\"",
+        "clawdhub install <slug>",
+        "clawdhub update --all",
+        "clawdhub sync --all",
+        "clawdhub list"
+      ],
+      "configExamples": [
+        "skills.allowBundled: [\"gemini\", \"peekaboo\"]",
+        "skills.entries.<skill>.enabled = false 可禁用技能",
+        "skills.entries.<skill>.env 注入技能运行所需变量"
+      ],
+      "pitfalls": [
+        "market 页面本身多为前端动态渲染，抓取时可能内容很少，建议结合 tools/clawdhub 文档",
+        "本地技能若与捆绑技能重名，会覆盖低优先级技能",
+        "沙盒会话不继承主机 env，需在 sandbox 配置里补环境变量"
+      ],
+      "source": "https://clawd.org.cn/market/"
+    }
+  ],
+  "playbooks": [
+    {
+      "id": "pb-01",
+      "title": "10分钟从0到可对话",
+      "steps": [
+        "安装 openclaw-cn",
+        "运行 onboard 向导并安装 daemon",
+        "配置一个通道（建议 WhatsApp 或 Telegram）",
+        "执行 status/health 验证",
+        "私信触发后若没响应，完成 pairing approve"
+      ]
+    },
+    {
+      "id": "pb-02",
+      "title": "安装并验证一个技能",
+      "steps": [
+        "clawdhub search 找到技能",
+        "clawdhub install 安装到 workspace/skills",
+        "开启新会话让技能被加载",
+        "执行技能相关指令验证",
+        "失败时检查 skills.entries 与依赖二进制"
+      ]
+    },
+    {
+      "id": "pb-03",
+      "title": "技能更新与回滚",
+      "steps": [
+        "clawdhub list 查看已安装版本",
+        "clawdhub update --all 批量更新",
+        "异常时 clawdhub install <slug> --version <旧版本> 回退",
+        "记录变更到 changelog"
+      ]
+    }
+  ]
+}
